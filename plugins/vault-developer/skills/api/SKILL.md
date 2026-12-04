@@ -119,23 +119,23 @@ with the form content type):
 A VQL call (a read, allowed anywhere; the query text itself is the query skill's job):
 
 ```bash
-curl -s "https://$VAULT_DNS/api/v26.2/query" \
+curl -s "https://$VAULT_DNS/api/v<version>/query" \
   -H "Authorization: $AUTH" \
   -H "Content-Type: application/x-www-form-urlencoded" \
   -H "Accept: application/json" \
   -H "X-VaultAPI-ClientID: claude-plugins" \
-  --data-urlencode "q=SELECT id, name__v FROM widget__c PAGESIZE 10" \
-  | python -m json.tool
+  --data-urlencode "q=SELECT id, name__v FROM widget__c PAGESIZE 10"
 ```
 
-`--data-urlencode`, never `-d`, for anything carrying query text. To count, run the query with
+Use the API version login profiled, and the newer version the Vault lists when the docs put a
+feature only there. `--data-urlencode`, never `-d`, for anything carrying query text. To count, run the query with
 `PAGESIZE 0` and read `responseDetails.total`; VQL has no `COUNT()`.
 
 The same call through the CLI, on the Vault login's proof line shows, with the output kept in a
 file:
 
 ```bash
-vault api --api-version none -H "Accept: text/plain" -o out.mdl /api/mdl/components/<Component>.<name>
+MSYS_NO_PATHCONV=1 vault api --api-version none -H "Accept: text/plain" -o out.mdl "/api/mdl/components/<Component>.<name>"
 ```
 
 Retrieve a component as MDL with curl, for a session without the CLI (a read):
@@ -162,8 +162,9 @@ that it doesn't, check the path first.
   than every ten seconds, and read the job's own status, not the poll's `SUCCESS`.
 - ~ Endpoints that can return user- or LLM-generated text (AI Agent action outputs, rich-text
   document reads, SDK Debug Log bodies) sometimes embed raw control characters inside JSON
-  strings. Strict parsers reject that, `jq` included. Recover with
-  `python -c "import json,sys;print(json.dumps(json.loads(sys.stdin.read(), strict=False), indent=2))"`.
+  strings. Strict parsers reject that, `jq` included. Recover with Python (`python3`, or `python` on
+  Windows):
+  `python3 -c "import json,sys;print(json.dumps(json.loads(sys.stdin.read(), strict=False), indent=2))"`.
 
 ## Step 5: Present the result
 
@@ -234,17 +235,16 @@ raw export instead, map it before the plan, with nothing written to the Vault:
 4. Submit and poll through `vault api`, and poll on Step 4's interval:
 
    ```bash
-   export MSYS_NO_PATHCONV=1
-   vault --verbose api "/objects/users/me" 2>&1 | grep -m1 '^> '   # must show the target DNS
-   vault api -X POST -H "Content-Type: application/json" -d @load.json /services/loader/load
-   vault api /services/jobs/<job_id>
+   MSYS_NO_PATHCONV=1 vault --verbose api "/objects/users/me" 2>&1 | grep -m1 '^> '   # must show the target DNS
+   MSYS_NO_PATHCONV=1 vault api -X POST -H "Content-Type: application/json" -d @load.json "/services/loader/load"
+   MSYS_NO_PATHCONV=1 vault api "/services/jobs/<job_id>"
    ```
 
    `load.json` is an array of tasks, and its shape, migration flags included, is in the Vault
    Loader section of `references/endpoint-family-map.md`. Build it from there, not from a docs
    search.
 5. When the job finishes, pull the success and failure logs for every task
-   (`vault api -o failure-<task_id>.csv /services/loader/<job_id>/tasks/<task_id>/failurelog`,
+   (`MSYS_NO_PATHCONV=1 vault api -o failure-<task_id>.csv "/services/loader/<job_id>/tasks/<task_id>/failurelog"`,
    and `successlog` the same way) and report the failed rows with their errors. Read the failure log whatever status the job finished with, since a
    job that ends `SUCCESS` can still carry failed rows. A task with no failures answers the
    failure-log call with `MALFORMED_URL` and a message that it was successful without any failure

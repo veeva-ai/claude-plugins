@@ -32,8 +32,8 @@ non-production, and are handed to you as drafted commands otherwise.
 
 - A Vault user with API access, signed in through `vault`'s `login` skill; that skill says
   where to generate an API access token.
-- On Windows, PowerShell or Git Bash. The skills ask which shell you use before handing over
-  a command.
+- On Windows, Git Bash or WSL for the API calls the skills make with `curl`. The CLI runs in
+  any shell.
 - Supports Vault CLI 26.2.4 and later. The CLI is optional; the `vault` plugin README has the
   install line.
 - A sandbox to try anything in before it touches a shared Vault.

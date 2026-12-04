@@ -35,7 +35,7 @@ claude plugin install vault-developer@veeva-claude-plugins
 
 That brings `vault` and `vault-administrator` with it. Swap in `vault` or `vault-administrator`
 if that fits your work better. Start a new Claude Code session afterwards so the skills load.
-`claude plugin list` shows the version you have, for example `26.42.0`.
+`claude plugin list` shows the version you have, for example `26.49.0`.
 
 ## Update
 
@@ -54,7 +54,7 @@ claude plugin update vault-developer@veeva-claude-plugins
 you have, or choose Update marketplace for it on the Marketplaces tab in `/plugin`. Organizations can switch auto-update on for everyone with
 `autoUpdate: true` on the marketplace entry under `extraKnownMarketplaces` in managed settings.
 
-Each release is tagged with its version, for example `26.42.0`; the release notes on the portal
+Each release is tagged with its version, for example `26.49.0`; the release notes on the portal
 say what changed.
 
 ## Without git or a current Claude Code

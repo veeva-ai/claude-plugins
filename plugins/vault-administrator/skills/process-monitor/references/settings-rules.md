@@ -34,7 +34,7 @@ RECREATE Processview <name>__c (
 | Attribute | Rule | Status |
 |---|---|---|
 | Component name | 40 characters or fewer including `__c`. No double underscore before the namespace (`GEN-FREC-II-1027: Invalid component name format`) | Rejected otherwise |
-| `label` | Required, **up to 128 characters**. The docs say 60, but 61 is accepted and 129 fails with `GEN-FREC-II-1009` | Validated |
+| `label` | Required, **up to 128 characters**. 129 fails with `GEN-FREC-II-1009` | Validated |
 | `description` | Optional, up to 255 characters | Observed |
 | `process` | `Objectlifecycle.<name>`, `Doclifecycle.<name>`, or `<object>.<process>` for a standard object process. Unknown values fail with `Invalid process value[...]` | Validated |
 | `subprocess` | Multi-value, one quoted value per entry: `Objecttype.<object>.<type>` or `Doctype.<type>[.<subtype>[.<classification>]]`. Each is checked against the lifecycle (`Invalid subprocess value[...]`). **Vault stores them in its own order** (alphabetical in every case seen). Empty `subprocess()` measures every type on the lifecycle, as the UI does when no subprocess is picked; every probe view was written this way and ran. Vault Help allows up to six subprocesses, 255 characters in all; that limit was not probed | Validated |

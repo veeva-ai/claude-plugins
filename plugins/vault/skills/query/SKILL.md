@@ -219,7 +219,7 @@ filling in. Never present a flagged guess as if it were real VQL.
 literal translation returns `INCORRECT_QUERY_SYNTAX_ERROR` or `function [X] is unknown`.
 "How many" is the filtered `SELECT` with `PAGESIZE 0`, reading `responseDetails.total` off the
 response; on the CLI, Step 6 shows how to print it. "Group by", "sum", and "distinct" are the
-raw field selected across every page (`--all` on the CLI, `next_page` on the API), then
+raw field selected across every page (on the CLI, the Run VQL row of `reference/vault-cli.md` says how; `next_page` on the API), then
 grouped, summed, or deduped client-side.
 
 ---
@@ -251,7 +251,7 @@ vault query "<your VQL here>"
 Wrap the VQL in double quotes; its string values use single quotes. The query runs on the
 CLI's current Vault, so run the login skill's proof line first and name the DNS you are about
 to hit. `--format json` or `--format csv` when the result feeds
-something else, `--all` only when the user has asked for every page. Don't build on a page
+something else. Fetch every page only when the user has asked for it, as the Run VQL row of `reference/vault-cli.md` says. Don't build on a page
 size: Vault's default page is 200 for `documents`, 1000 for objects and 250 for a subquery, and a
 wide `SELECT` comes back in smaller pages. A sign-in error goes to login; do not ask for a
 credential here.
@@ -273,13 +273,16 @@ Without the CLI, post the query with the header login's Step 5 sets up:
 
 ```bash
 AUTH="Bearer $VAULT_ACCESS_TOKEN"
-curl -s "https://$VAULT_DNS/api/v26.2/query" \
+curl -s "https://$VAULT_DNS/api/v<version>/query" \
   -H "Authorization: $AUTH" \
   -H "Content-Type: application/x-www-form-urlencoded" \
   -H "Accept: application/json" \
   -H "X-VaultAPI-ClientID: claude-plugins" \
   --data-urlencode "q=<your VQL here>"
 ```
+
+Use the API version login profiled, and the newer version the Vault lists when the docs put a
+feature only there.
 
 Always use `--data-urlencode`, not `-d`: query text contains `=`, spaces, and quotes that
 `-d` won't escape correctly.

@@ -136,7 +136,8 @@ target, or the statement fails. Clone the reports first if the dashboard is mean
 Adding a column or a filter is an edit to the file, made by the rules in
 `references/authoring-rules.md`: the property path has to be valid for the report type, and the
 filter value is written the way the filter table says. Column order is `index` and width is
-`columnWidth` on the layout columns. The Admin UI is for how the report looks when run, not for
+`columnWidth` on the layout columns. A new column goes in beside the other columns of its own
+object, as the column order rule says. The Admin UI is for how the report looks when run, not for
 structure.
 
 ## Step 5: Draft a report type
@@ -207,6 +208,10 @@ The rules are in `references/authoring-rules.md` and the starting files are in
    - Read each component back and compare it to what was sent, `class` included. A report
      that is not `Standard` is hidden from Reports and has to be dropped and recreated. The drift list at the end of
      the rules file is expected and is not a reason to resend.
+   - On a report that reaches related objects, list the layout's column keys in `index` order
+     and check that each object's columns sit together, the primary object's first and then the related objects in the order the report type lists them. Vault
+     accepts any order, so this check is the only place a split shows up before the user opens
+     the report. Fix the order and run the report again.
    - Count the charts in the dashboard readback against the charts sent, featured ones
      included. Fewer back than sent is a failed build, whatever MDL answered. A missing chart
      means the count missed, so add a spacer and run the dashboard again.

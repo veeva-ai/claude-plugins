@@ -247,9 +247,9 @@ Vault in the domain comes back with its `vault_family__v` (`name__v` such as `qu
 and its `vault_application__v` list. A domain with one Vault is unambiguous. A customer
 sandbox domain can hold dozens; match on the name the user calls it or ask which row is
 theirs, and do not guess from the DNS.
-`GET /api/` (no version in the path; through the CLI, `vault api --api-version none "/api/"`) lists every API version the Vault answers. The last
+`GET /api/` (no version in the path; through the CLI, `MSYS_NO_PATHCONV=1 vault api --api-version none "/api/"`) lists every API version the Vault answers. The last
 entry can be the beta of the next release, so the release is the last entry the docs MCP
-knows as general; on a Vault that lists v26.2 and v26.3, say v26.2 and mention v26.3 exists.
+knows as general; name that one, and name the beta when the list shows one.
 
 Say all of it on the one line this skill already states before a write: target DNS (the host
 the proof line showed), classification, family, release. `DEV (mycompany-dev.veevavault.com), Sandbox, Platform, API v<version>`
@@ -258,8 +258,8 @@ keep them in a note per DNS for next time; the classification is read live befor
 write regardless, and the version is re-read when a call is rejected for it. If the domain
 call failed, the family is `UNKNOWN` too. Say so, and do not infer it from custom objects.
 
-The profile shapes the rest of the work. A feature the docs put in a later release than the
-Vault's API version is "not on this Vault yet", not a suggestion. Standard objects of
+The profile shapes the rest of the work. A feature the docs put in a later release than
+every version the Vault lists is "not on this Vault yet", not a suggestion. Standard objects of
 another family are not assumed present. When the profile is first established, name once the
 plugin here that covers what the user came to do on this Vault, and leave installs alone
 after that. On both paths the call above is the source of this profile.
@@ -316,8 +316,9 @@ counted per username and Vault DNS over a one-minute window.
   to a different credential than the one the user chose.
 - Repeated auth failures then a lockout-shaped error: the auth burst limit. Wait it out rather
   than retrying.
-- Exit 1 with `not logged in` after the user has signed in, or exit 4 with a message that
-  starts `this shell hasn't confirmed` or `no shell to confirm`: nothing reached the Vault.
+- A message that starts `not logged in` after the user has signed in, or one that starts
+  `this shell hasn't confirmed` or `no shell to confirm`: nothing reached the Vault, whatever
+  the exit code.
   Show the user the CLI's message as it printed it, say in one line what it means, hand over
   the line that fits, and wait. Never run that line, never retry the command, never set
   `VAULT_CLI_USER`, and never run `vault switch` or `vault user switch` to get past the

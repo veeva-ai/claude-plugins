@@ -131,6 +131,8 @@ Naming, quoting, and structure rules that apply to everything written in this sk
      criterion (`Objectlifecyclestateentrycriterion` and its `rule` XMLString), read
      `references/objectlifecycle-entry-criteria.md` first: the operator a field type accepts is
      enforced by Vault, and the obvious way to write a negation is rejected.
+     For an object field the user calls Email, Link, Phone, Currency, Percent or Time, read
+     `references/field-subtypes.md` first: each is a base `type` plus a `subtype`.
      A `Processview`'s `settings` XMLString and its `Chart` subcomponents are drafted by the
      process-monitor skill, from its rules file, not here.
   2. Live Vault retrieve (Step 2's `GET /api/mdl/components/{Type}.{name}`), when a Vault session
@@ -247,7 +249,7 @@ the MDL statement only references it by name. Two calls:
 
 Don't confuse any of this with the `.md5` file that ships alongside a `.mdl` inside a hand-built
 VPK step. That one is a package-integrity check on the MDL script text, generated locally with
-`certutil -hashfile` or `md5`, and it belongs to whatever packages the VPK, not to this endpoint.
+`certutil -hashfile` or `Get-FileHash` on Windows, `md5` on macOS, or `md5sum` on Linux, and it belongs to whatever packages the VPK, not to this endpoint.
 Full request and response shapes for both content-file calls live in
 `references/mdl-syntax-reference.md`.
 
@@ -333,8 +335,9 @@ grep -rl "<example>" components/Objectworkflow/<new>__c   # expect nothing left
 ```
  A new field works the same way: copy a pulled field of the
 same type and change its name, label and order. Keep every attribute, even the ones that look
-like defaults. A Number field without `max_value` fails the push. A user action that starts a
-workflow does only that. If the record has to change state when it is submitted, put a
+like defaults. A Number field without `max_value` fails the push; a Percent or Currency field is
+the exception, since Vault sets its limits (`references/field-subtypes.md`). A user action that
+starts a workflow does only that. If the record has to change state when it is submitted, put a
 change-state step at the top of the workflow, copied from one that exists. A user action that
 changes state and then runs a workflow moves the record and never starts the workflow.
 

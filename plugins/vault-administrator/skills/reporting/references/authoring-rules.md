@@ -92,6 +92,7 @@ The `layout` XML has root `vrp:reportFormat` with `xmlns:vrp="VaultReport"`.
 | Header attributes | `joinObjectType="NONE" generateComponentEvents="true"` |
 | Fixed children | `docType` (`base_document__v`), `targetDocumentAlias` and `sourceDocumentAlias` (`default`), `enableFilterAliases` (`false`) |
 | `columns` | One `column` per selected field, in select order. `key` is the same path, `type="documentProperty"`, `index` counts from 0, `columnWidth` is pixels (200 for a name, 155 otherwise) |
+| Column order | Each object's columns sit together: the primary object's first, then each related object's as one block, in the order the report type lists its relationships. Order the `select` the same way. Within an object, keep the order the user asked for. Vault accepts any order on push and does not reorder it |
 | Optional booleans | `combineReportPrompts`, `enableMergeCells`, `mergeCellsWithinView`, `showInactiveFields`, `showInactiveUsers`, `removeLinksFromExport`. Leave them out |
 | `relationshipObjectJoinTypes` | Leave it out when authoring. It holds ids that Vault generates |
 

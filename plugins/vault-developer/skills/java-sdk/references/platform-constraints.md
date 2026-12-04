@@ -36,7 +36,7 @@ validation rejects something the file says is allowed, re-check the portal copy.
 | `java.util.stream.Collectors` (`toList()`, `toSet()`, `toMap()`) | Same restriction, stream-collector form | `VaultCollectors.toList()` / `toSet()` / `toMap(...)` |
 | `java.lang.reflect.*`, `Class.forName()`, `getClass().getMethod()`/`getDeclaredField()`/etc. | Runtime reflection isn't permitted in the sandbox | `Record.getValue(field, ValueType)` / `setValue(field, value)` for field access |
 | `Thread`, `ThreadLocal`, `java.util.concurrent.*`, `synchronized`, `Thread.sleep()` | The SDK runtime is single-threaded; concurrency primitives cause unpredictable behavior or a deploy error | `ServiceLocator.locate(RuntimeService.class).sleep(ms)` for delays; `JobService` for background work |
-| `java.io.File`/`FileInputStream`/etc., `java.nio.file.*` | No filesystem access in the sandbox | `RecordService` / `DocumentService` for persistence |
+| `java.io.File`/`FileInputStream`/etc., `java.nio.file.*` | No filesystem access in the sandbox | `RecordService` / `DocumentService` for persistence; `FileStagingService` for files on Vault File Staging |
 | `System.out` / `System.err` (including `System.out.println`) | Output goes nowhere in Vault | `LogService` for all logging and diagnostics (usage in `references/logging-and-debugging.md`) |
 | `System.getenv()`, `System.getProperty()` | Silently return `null`/empty in the sandbox, not the host environment | Store configuration on a Vault object record instead |
 | `System.exit()`, `Runtime.exec()`, `Runtime.halt()` | Process control isn't permitted | Remove the call; not needed in SDK code |

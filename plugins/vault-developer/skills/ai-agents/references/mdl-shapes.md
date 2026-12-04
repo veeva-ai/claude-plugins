@@ -57,7 +57,7 @@ RECREATE Aicontexttype <api_name>__c (
 agent. The component reference marks the attribute read-only, while the platform's own custom-context-type
 walkthrough sets it in `RECREATE`, so treat a rejection on that clause as expected rather than a mistake in
 the file. Do not add a `configuration_code(...)` clause; Vault stamps it and `configuration_layout()` as empty
-parens on the round trip regardless `~`. Scope is not an MDL attribute; DOCUMENT, OBJECT, or ALL is
+parens on the round trip regardless `~`. Scope is not an MDL attribute; DOCUMENT, OBJECT, or GLOBAL is
 declared on the Java handler's annotation.
 
 **Prefer a standard context type first.** Vault ships context types for the current document's metadata and
@@ -141,9 +141,10 @@ RECREATE Aitool <api_name>__c (
 
 ## 3. Aitool wrapping a standard tool type (no Java)
 
-Two standard tool types are documented: **VQL Query**, which runs a preconfigured VQL query, and **JSON
-Response**, which generates JSON structured data from an input schema for an SDK or API caller. Wrapping
-either is a single MDL file: no `Aitooltype`, no Java, no compile step, since the runtime handler is
+Three configurable tool types are documented: **VQL Query**, which runs a preconfigured VQL query, **JSON
+Response**, which generates JSON structured data from an input schema for an SDK or API caller, and
+**Agent Action**, which runs an active custom agent action as a sub-agent. This section shapes the first
+two. Wrapping either is a single MDL file: no `Aitooltype`, no Java, no compile step, since the runtime handler is
 already on the platform image.
 
 ```sql

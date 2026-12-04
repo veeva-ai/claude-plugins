@@ -19,7 +19,7 @@ one call it makes to a Vault is a read-only run of a handler's VQL through `vaul
 ## Before anything is deployed
 
 Confirm Vault AI is on for the target Vault: the Vault AI settings under Admin > Settings, or the
-developer's word for it. One read answers it from the API: `vault api /services/ai/agents`
+developer's word for it. One read answers it from the API: `MSYS_NO_PATHCONV=1 vault api "/services/ai/agents"`
 returns `OPERATION_NOT_ALLOWED` with a message to enable the Veeva AI feature flag when it is off,
 and a list of agents when it is on. Delivered `__sys` agents and tool types exist whether or not it is on,
 so finding them proves nothing. With it off, `Aitooltype` and its Java handler still deploy, but
@@ -84,8 +84,9 @@ Resolve every job named, do not collapse them silently.
   first.
 - **Custom AI Tool Type handler**: `AiToolTypeRuntimeHandler`, static or dynamic input spec.
   Always paired with a concrete `Aitool`. An `Aitooltype` alone is not callable.
-- **Aitool wrapping a standard tool type**: no Java, one MDL file. VQL Query and JSON Response are
-  the documented standard tool types.
+- **Aitool wrapping a standard tool type**: no Java, one MDL file. Three configurable tool types are
+  documented: VQL Query, JSON Response, and Agent Action, which runs an active custom agent action
+  as a sub-agent. This skill shapes the first two.
 - **AgentActionResultHandler**: runs in its own transaction once an agent action completes and
   writes the output somewhere. Rarely generated alone; it is the second half of the two entries
   below.
@@ -109,7 +110,7 @@ fields a sensible default covers.
 
 - **Every artifact**: API name (component names need the `__c` suffix), display label, and for
   Java artifacts a class name plus package.
-- **Context type**: scope (`DOCUMENT`, `OBJECT`, or `ALL`), what the context should expose, and
+- **Context type**: scope (`DOCUMENT`, `OBJECT`, or `GLOBAL`), what the context should expose, and
   whether it needs per-binding parameters. A custom context type cannot take them; see the
   workarounds in `references/mdl-shapes.md`. Ask first whether the data is tagged on or linked to
   the scoped document or record, because that is a relationship reachable from a standard context

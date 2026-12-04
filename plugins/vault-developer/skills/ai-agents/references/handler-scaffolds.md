@@ -35,11 +35,11 @@ name). Never search the disk or the home directory for a `.jar`.
 
 ## 1. AI Context Type handler
 
-`@AiContextTypeRuntimeHandlerInfo(scope = AiScope.<DOCUMENT|OBJECT|ALL>)` pairs with
+`@AiContextTypeRuntimeHandlerInfo(scope = AiScope.<DOCUMENT|OBJECT|GLOBAL>)` pairs with
 `context.getScopeSource(AiScopeType.<DOCUMENT|OBJECT>)`. `getScopeSource(...)` is optional when the
 context only surfaces Vault-level metadata and never reads the scoped record or document; do not
-call it just to match the shape. `AiScope.ALL` resolves its scope source at request time rather
-than at authoring time. Scope is declared only on the Java annotation: `Aicontexttype` has no
+call it just to match the shape. `AiScope.GLOBAL` does not require a document or record; one
+GLOBAL context type can serve both object and document agents. Scope is declared only on the Java annotation: `Aicontexttype` has no
 `scope(...)` attribute.
 
 ```java

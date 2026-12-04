@@ -31,10 +31,9 @@ non-production.
 ## Prerequisites
 
 - A Vault user with API access for `api`. An API access token is the simplest credential;
-  `login` covers the setup, including where the credentials file lives
-  (`~/.veeva-vault/credentials`, which is `%USERPROFILE%\.veeva-vault\credentials` on Windows).
-- On Windows, Git Bash or WSL for the bash blocks `api` runs. They do not run in PowerShell
-  or cmd.
+  `login` covers the setup.
+- On Windows, Git Bash or WSL for the API calls the skills make with `curl`. The CLI runs in any
+  shell.
 - Supports Vault CLI 26.2.4 and later. The CLI is optional; the `vault` plugin README has the
   install line.
 - A Java project to put generated `.java` files in; the skills write source, you compile it, and

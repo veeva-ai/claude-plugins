@@ -72,8 +72,8 @@ What a report can honestly claim:
 - Remote `size` from a recursive listing, compared against the local manifest, is a weaker signal
   that costs one call.
 
-Build the local manifest before the transfer (the developer's own `md5sum` or PowerShell
-`Get-FileHash -Algorithm MD5`, drafted by this skill and run by them), capture the upload
+Build the local manifest before the transfer (the developer's own PowerShell
+`Get-FileHash -Algorithm MD5`, `md5` on macOS, or `md5sum` on Linux, drafted by this skill and run by them), capture the upload
 responses during it, and pull the listing after. Let the developer choose the report format; the
 columns fall out of the claims above. The whole artifact is produced locally by their own
 script, and Vault issues no transfer-completion certificate of its own.

@@ -268,7 +268,7 @@ Both take raw MDL text as the request body; the body must begin with `CREATE`, `
    "responseStatus": "SUCCESS",
    "script_execution": { "code": "GEN-S-0", "message": "OK", "warnings": 0, "failures": 0, "exceptions": 0, "components_affected": 1, "execution_time": 0.622 },
    "job_id": 327103,
-   "url": "/api/v20.3/services/jobs/327103"
+   "url": "/api/{version}/services/jobs/327103"
 }
 ```
 

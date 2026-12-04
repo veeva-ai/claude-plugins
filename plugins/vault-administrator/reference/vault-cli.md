@@ -12,13 +12,19 @@ folders are identical to this one.
 2. CLI present and the operation is in the table below: the run step is that command. No curl
    and no script for something the CLI does.
 3. CLI missing: offer to install it before touching the Vault, in one short message, and run
-   the README's install line for the user's OS once they say yes (the permission prompt is the
-   yes; never run it unasked). Windows PowerShell:
-   `irm https://download.veevavault.dev/cli/install.ps1 | iex`; macOS or Linux:
-   `curl -fsSL https://download.veevavault.dev/cli/install.sh | bash`. A session that was already
+   the install for the user's OS once they say yes (the permission prompt is the
+   yes; never run it unasked). These are the README's install lines in the form a tool call can
+   run: a tool call cannot answer the installer's install-directory question, so each skips it.
+   Windows, in PowerShell:
+   `& ([scriptblock]::Create((irm https://download.veevavault.dev/cli/install.ps1))) -Yes`;
+   in Git Bash:
+   `powershell -NoProfile -Command "& ([scriptblock]::Create((irm https://download.veevavault.dev/cli/install.ps1))) -Yes"`.
+   macOS or Linux: `curl -fsSL https://download.veevavault.dev/cli/install.sh | bash -s -- -y`.
+   A session that was already
    running may not see the new PATH, so if plain `vault` still answers nothing, call it by its
-   install path: `%LOCALAPPDATA%\VeevaCLI\vault.exe`, or `/usr/local/bin/vault` and then
-   `~/.local/bin/vault`. If `vault version` still reports the previous version after the
+   install path: on Windows `"$LOCALAPPDATA/VeevaCLI/vault.exe"` in Git Bash or
+   `& "$env:LOCALAPPDATA\VeevaCLI\vault.exe"` in PowerShell; on macOS or Linux
+   `/usr/local/bin/vault` and then `~/.local/bin/vault`. If `vault version` still reports the previous version after the
    install, another `vault` earlier on PATH is answering first; say which one.
    An installed CLI older than 26.2.4: `vault upgrade --check` shows the newer release and
    installs nothing. `vault upgrade` itself asks for confirmation, which a shell without a
@@ -34,6 +40,8 @@ folders are identical to this one.
    stops before removing files the Vault does not have, and you committed the workspace just
    before, rerun that same pull with `--yes`, restore your files from git, and say you did.
    Never on a push, never as a first move, never to pull a different Vault into a workspace.
+   The installer's own `-y` and `-Yes` in rule 3 are not this flag: they only skip the
+   install-directory question.
 6. After a write, read back what changed. `vault mdl` prints "MDL executed." and nothing else,
    so its output says the call was accepted, not that the component changed. A read-back that
    comes back as an HTML page never reached the API (under Git Bash, `MSYS_NO_PATHCONV=1` was
@@ -68,9 +76,9 @@ the CLI is on the right one: `vault switch --dns <dns>`, or, when the installed 
 in again with `vault login --dns <dns>`. Prove it again after either. A CLI upgrade can drop
 the stored sign-ins; the user signs in again with the DNS they named, not one an error suggests.
 
-A command that ends at exit 1 with `not logged in` after the user has signed in, or at exit 4
-with a message that starts `this shell hasn't confirmed` or `no shell to confirm`, sent nothing
-to the Vault. Show the user the CLI's message as it printed it, say in one line what it means,
+A command that stops with a message that starts `not logged in` after the user has signed in,
+or with one that starts `this shell hasn't confirmed` or `no shell to confirm`, sent nothing to
+the Vault, whatever the exit code. Show the user the CLI's message as it printed it, say in one line what it means,
 hand over the line that fits, and wait. For `this shell hasn't confirmed` naming a user and a
 Vault, both the ones the user means, that is `! vault user switch <username>` typed at this
 prompt, and when either is not, the sign-in line; with no user named, run `vault user list`
@@ -88,17 +96,17 @@ the message.
 | Sign in (browser sign-in by default) | `vault login`, or `vault login --dns <dns>` to skip the Vault picker |
 | Which Vault the CLI is on | `MSYS_NO_PATHCONV=1 vault --verbose api "/objects/users/me" 2>&1 \| grep -m1 '^> '`; the host in that line is where every command below runs |
 | Change Vaults | `vault switch --dns <dns>` where the installed CLI has it; otherwise the user runs `vault login --dns <dns>` |
-| Vaults in the user's domain | `vault api "/objects/domain?include_application=true"` returns each Vault's name and ID, no DNS. `vault api "/objects/domains"` returns the user's domains by name and type. Neither returns a Vault DNS, so ask the user for the DNS |
+| Vaults in the user's domain | `MSYS_NO_PATHCONV=1 vault api "/objects/domain?include_application=true"` returns each Vault's name and ID, no DNS. `MSYS_NO_PATHCONV=1 vault api "/objects/domains"` returns the user's domains by name and type. Neither returns a Vault DNS, so ask the user for the DNS |
 | Sign out | `vault logout` for the current sign-in, or `vault logout --all` for every stored one |
 | Sign in with an API access token | `vault login --dns <dns> --access-token`. The token is read from a no-echo prompt or one line of stdin, never from the command line. Create the token in the API Access Tokens section of the user's profile in Vault |
-| Run VQL | `vault query "<vql>"`, with `--format table\|json\|csv`, `--all` for every page, `--page <n>` for one page. Don't count rows by pages: Vault's default page is 200 for `documents` and 1000 for objects, and a wide `SELECT` comes back in smaller pages. It has no output-file flag; redirect to save (`> rows.csv`) |
+| Run VQL | `vault query "<vql>"`, with `--format table\|json\|csv`. Read `vault query --help` once for paging: when it lists `--all`, a plain query returns the first page only, `--all` returns every page and `--page <n>` one page; when it lists `--no-limit`, a plain query returns every row up to 10,000 and `--no-limit` lifts that cap. Don't count rows by pages: Vault's default page is 200 for `documents` and 1000 for objects, and a wide `SELECT` comes back in smaller pages. It has no output-file flag; redirect to save (`> rows.csv`) |
 | Execute one MDL statement | `vault mdl "<statement>"` |
 | Pull configuration | `vault config pull --dir <dir>`, with `--dry-run` |
 | Preview a push | `vault config push --dir <dir> --dry-run` prints the plan and deploys nothing |
 | Deploy the workspace | `vault config push --dir <dir>`. A push that would delete components lists them and stops for confirmation, which is the user's call |
 | Call any REST endpoint | `vault api "<path>"` with a leading slash, and `-X`, `-d`, `-F`, `-H`, `-o <file>`. It adds the session itself |
 | Read a component back as MDL | `MSYS_NO_PATHCONV=1 vault api --api-version none "/api/mdl/components/<Type>.<name>" -o <file>`, then read the file. The MDL endpoint is unversioned and returns plain text, so it needs both flags. Give `<file>` as a relative path: on Windows, `vault` writes `/tmp/x` to `C:\tmp\x`, where Git Bash does not look |
-| Run VQL in a form body | `vault api -X POST -H "Content-Type: application/x-www-form-urlencoded" -d "q=<VQL>" /query`. Write a `LIKE` wildcard as `%25`; a bare `%` comes back as "Cannot parse the query [null]" |
+| Run VQL in a form body | `MSYS_NO_PATHCONV=1 vault api -X POST -H "Content-Type: application/x-www-form-urlencoded" -d "q=<VQL>" "/query"`. Write a `LIKE` wildcard as `%25`; a bare `%` comes back as "Cannot parse the query [null]" |
 | Build or import a VPK | `vault config package create --dir <dir> --output <file>.vpk` (the workspace's differences from the CLI's current Vault), `vault config package deploy <vpk>` |
 
 `vault mdl` takes the whole statement as one argument. MDL uses single quotes for strings,

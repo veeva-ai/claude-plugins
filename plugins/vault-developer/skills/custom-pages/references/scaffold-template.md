@@ -191,7 +191,7 @@ where a page has to reach Vault without going back through the controller.
 ```js
 import { vaultApiClient } from '@veeva/vault';
 
-const response = await vaultApiClient.fetch('/v26.1/query?q=SELECT+id+FROM+user__sys', {
+const response = await vaultApiClient.fetch('/{version}/query?q=SELECT+id+FROM+user__sys', {
     headers: { 'X-VaultAPI-ClientID': '{registered-client-id}' },
 });
 ```

@@ -35,8 +35,8 @@ documents with VQL.
 
 - A Vault user with API access. With the Vault CLI, SSO sign-in works in a browser. Without it,
   an API access token is the simplest credential; the login skill says where to generate one.
-- On Windows, Git Bash or WSL for the API calls the skills make with `curl`. The Vault CLI
-  itself runs in any shell.
+- On Windows, Git Bash or WSL for the API calls the skills make with `curl`. The CLI runs in
+  any shell.
 - Supports Vault CLI 26.2.4 and later. The CLI is optional; Setup above has the install line.
 - query never prompts for credentials. It relies on the active sign-in.
 

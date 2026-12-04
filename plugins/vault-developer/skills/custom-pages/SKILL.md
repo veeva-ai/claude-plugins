@@ -2,10 +2,11 @@
 name: custom-pages
 version: "0.1.0"
 description: >
-  Scaffolds Veeva Vault Custom Pages: the Page MDL component, Java PageController, and client
-  bundle. Use when a developer needs custom UI in Vault that standard object layouts or tabs
-  can't provide, needs to pass data between a Java PageController and a React component, or is
-  debugging shadow DOM styling or a distribution manifest. Produces code and MDL only. Never deploys, never calls the Vault API directly.
+  For developers building a Vault Custom Page: custom UI that standard object layouts or tabs
+  can't provide, with a Java PageController and a React client bundle behind it. Use it to
+  scaffold a page, pass data between the controller and the bundle, or debug shadow DOM styling
+  or a distribution manifest. Produces code and MDL, deploys nothing, and calls the Vault API
+  only for the read-only checks of the controller's queries.
 ---
 # Vault Custom Pages
 

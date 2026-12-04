@@ -26,8 +26,13 @@ Pulling configuration and answering questions about it from the workspace. Out o
 - Changing configuration. Authoring or running Metadata Definition Language (MDL) is the mdl
   skill, and so is the edit and push loop in a workspace. Packaging is the vpk skill.
 - Record counts and document questions go to the vault plugin's query skill.
-- Admin > Settings. They are not components, so they are not in the pull. Point at Admin >
-  Settings in the UI and say so.
+- Admin > Settings. They are not components, so they are not in the pull. Read a setting live
+  with List Settings Types (`GET /api/{version}/configuration/settings`) and Retrieve Settings
+  Type Values (`GET /api/{version}/configuration/settings/{type}`), both on API v26.3 or later
+  (Admin: Configuration: Settings permission), and say it came from a live call. Through the
+  CLI that is `vault api "/configuration/settings"`, then the same path with the type name
+  added. When the call is refused, including `METHOD_NOT_SUPPORTED` on an API version below
+  v26.3, point at Admin > Settings in the UI.
 
 ## Handoffs
 

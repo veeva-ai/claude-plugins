@@ -47,15 +47,16 @@ folders are identical to this one.
    comes back as an HTML page never reached the API (under Git Bash, `MSYS_NO_PATHCONV=1` was
    missing); fix the call and read again rather than leaning on the push report.
 7. Never put a secret on a command line you run: `--password`, `--access-token`,
-   `--session-id`. Sign-in is the user's to run.
+   `--session-id`. A sign-in that needs a secret is the user's to run.
 
 8. A command handed to the user has to work in the user's shell, so ask which one they use
    before handing over the first. In Windows PowerShell, `~` is not expanded for a program's
    arguments (use `"$HOME\.veeva-vault\..."`), `&&` does not exist (one command per line), and
    a bash script runs as `& "C:\Program Files\Git\bin\bash.exe" "<path to script>"`. A script
-   that pauses for input runs in the terminal Claude Code is started from (the user types
-   `/exit`, runs it there, and resumes with `claude --continue`), not through Claude Code's `!`
-   prompt, which has no keyboard attached.
+   that pauses for input runs in a terminal, not through Claude Code's `!` prompt, which has no
+   keyboard attached: for a Claude Code started in a terminal the user types `/exit`, runs it
+   there, and resumes with `claude --continue`; the VS Code panel has no `!` prompt, and any
+   terminal will do.
 
 ## Commands
 
@@ -72,30 +73,43 @@ request went out. The one re-run allowed is that same call once without the `gre
 the CLI's reason. A host
 that is not the Vault the user named stops the work until
 the CLI is on the right one: `vault switch --dns <dns>`, or, when the installed CLI has no
-`switch` or refuses it (a token sign-in, or a Vault the session cannot reach), the user signs
-in again with `vault login --dns <dns>`. Prove it again after either. A CLI upgrade can drop
-the stored sign-ins; the user signs in again with the DNS they named, not one an error suggests.
+`switch` or refuses it (a token sign-in, or a Vault the session cannot reach), sign in again
+with `vault login --dns <dns>`, as the login skill says. Prove it again after either. A CLI
+upgrade can drop the stored sign-ins; sign in again with the DNS the user named, not one an
+error suggests.
 
 A command that stops with a message that starts `not logged in` after the user has signed in,
-or with one that starts `this shell hasn't confirmed` or `no shell to confirm`, sent nothing to
+or with one that starts `this shell hasn't confirmed`, `Claude Code hasn't confirmed` or `no shell to confirm`, sent nothing to
 the Vault, whatever the exit code. Show the user the CLI's message as it printed it, say in one line what it means,
 hand over the line that fits, and wait. For `this shell hasn't confirmed` naming a user and a
 Vault, both the ones the user means, that is `! vault user switch <username>` typed at this
 prompt, and when either is not, the sign-in line; with no user named, run `vault user list`
 (not gated), ask which, and hand over the same line for the one they pick. For `not logged
-in`, it is the sign-in line, typed at this prompt with `!` (a browser sign-in, with
-`--username`) or, for a password or token, run in the terminal Claude Code is started from
-(`/exit`, sign in there, `claude --continue`). For `no shell to confirm`, say the CLI finds a
-shell only when Claude Code is started from a terminal, and stop. Do not retry the command,
-run that line, set `VAULT_CLI_USER`, or run `vault switch` or `vault user switch` to get past
-the message.
+in`, it is the sign-in line from the login skill: a browser sign-in (SSO or a Vault
+password) is typed at this prompt with `!` and `--username` in a terminal Claude Code, and in
+the VS Code panel, or where you cannot tell, you run `vault login --dns <dns> --username
+<username>` yourself once the user agrees; a `--password` or token sign-in goes in a terminal
+(`/exit`, sign in there, `claude --continue`, when Claude Code was started in one; from the
+panel, any terminal with `--scope global`, as the login skill explains). For `no shell to
+confirm`, say the CLI finds a shell only when Claude Code is started from a terminal, and stop. Do not retry the command,
+run a switch line, set `VAULT_CLI_USER`, or run `vault switch` or `vault user switch` to get past
+the message. The one exception is `Claude Code hasn't confirmed`: name the user and the Vault
+from the message, ask whether to use them, and run nothing until the answer is a clear yes;
+then run that one `vault user switch <username>` and the proof call. With no user named, run
+`vault user list` (not gated) and ask which, even when only one is stored; an answer that
+names one is the yes. An answer
+that is not a clear yes, one that names a different user or Vault, "just get it working", and
+anything said before the question are not a yes. Ask again for any later message. When the
+user or the Vault in the message is not the one they mean, go to the login skill's sign-in
+for the right ones (in the panel you run it). If the proof call after that switch shows a Vault other than the one named, say which host it shows
+and stop; do not run `vault switch`.
 
 | Operation | Command |
 |---|---|
 | Is the CLI here | `vault version` |
 | Sign in (browser sign-in by default) | `vault login`, or `vault login --dns <dns>` to skip the Vault picker |
 | Which Vault the CLI is on | `MSYS_NO_PATHCONV=1 vault --verbose api "/objects/users/me" 2>&1 \| grep -m1 '^> '`; the host in that line is where every command below runs |
-| Change Vaults | `vault switch --dns <dns>` where the installed CLI has it; otherwise the user runs `vault login --dns <dns>` |
+| Change Vaults | `vault switch --dns <dns>` where the installed CLI has it; otherwise a new sign-in with `vault login --dns <dns>`, as the login skill says |
 | Vaults in the user's domain | `MSYS_NO_PATHCONV=1 vault api "/objects/domain?include_application=true"` returns each Vault's name and ID, no DNS. `MSYS_NO_PATHCONV=1 vault api "/objects/domains"` returns the user's domains by name and type. Neither returns a Vault DNS, so ask the user for the DNS |
 | Sign out | `vault logout` for the current sign-in, or `vault logout --all` for every stored one |
 | Sign in with an API access token | `vault login --dns <dns> --access-token`. The token is read from a no-echo prompt or one line of stdin, never from the command line. Create the token in the API Access Tokens section of the user's profile in Vault |
@@ -212,9 +226,9 @@ The CLI builds a class name from the path under `javasdk/`. A Maven layout
   pull would change and writes nothing.
 - `vault login --password` and `--access-token` take no value: the CLI asks for the secret
   with hidden typing, or reads one line of stdin. `--password` needs `--username` with it. The
-  vault plugin's login skill has the lines, for the user to run.
-  A bare `vault login` is a browser sign-in that assumes SSO, and for an account with a Vault
-  password it ends in "SSO login cancelled".
+  vault plugin's login skill has the lines, for the user to run in a terminal.
+  A bare `vault login` is a browser sign-in, for SSO and for a Vault password alike;
+  `--password` is the fallback for a machine with no browser.
 
 A CLI error that is not in this list is the CLI team's to fix. Capture the command, its
 output, `vault version`, the Vault release, and the ID in brackets at the start of that run's

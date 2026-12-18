@@ -5,7 +5,10 @@ description: >
   For a Vault admin who would rather script a configuration change than click through Admin, or
   who has a config script that failed and wants to know why. Use it for adding a field, reshaping
   an object, fixing a picklist, or repeating the same change across several Vaults, whether or not
-  the ask names MDL. Also use it to read back what a component looks like in a Vault today.
+  the ask names MDL. Also use it for a lifecycle state on a record or a document: what must hold
+  before it can enter the state, what happens by itself when it gets there, and which buttons show
+  (entry criteria, entry actions, user actions). Also use it to read back what a component looks
+  like in a Vault today.
 ---
 
 # Metadata Definition Language (MDL) for Vault Administrators
@@ -131,6 +134,24 @@ Naming, quoting, and structure rules that apply to everything written in this sk
      criterion (`Objectlifecyclestateentrycriterion` and its `rule` XMLString), read
      `references/objectlifecycle-entry-criteria.md` first: the operator a field type accepts is
      enforced by Vault, and the obvious way to write a negation is rejected.
+     For any other rule on a lifecycle state, read its file first and take every `type` literal
+     from that file's table, chosen by what the requirement does, never composed from the wording
+     of the ask: `references/objectlifecycle-entry-action.md` when something should happen as a
+     record enters a state, `references/objectlifecycle-user-action.md` for a button on records in
+     a state, and for a document lifecycle `references/doclifecycle-entry-criteria.md` (what a
+     document must meet to enter a state), `references/doclifecycle-entry-action.md` (what
+     happens as a document enters a state) and `references/doclifecycle-user-action.md` (a button
+     or menu action on documents in a state). On a document lifecycle these are the
+     `entry_criteria`, `entry_action` and `user_action` attributes of `Doclifecyclestate`, not
+     components, and each one replaces the whole value: retrieve the state's existing rules, resend
+     them with the change, and say so before a push. Never use an object lifecycle component name
+     or shape for a document lifecycle, or the reverse. If an action is not in these files, or
+     they name it without defining it, tell the user first that this skill has no tested reference
+     for that action. Then retrieve it from a Vault that already has one and adapt it, or hand it
+     to the Admin UI. Never invent its type, attributes or children, and never infer them from a
+     documented action.
+     `references/lifecycle-rule-xml-conventions.md` puts the two side by side; read it when the
+     ask touches both, or before carrying a habit from one to the other.
      For an object field the user calls Email, Link, Phone, Currency, Percent or Time, read
      `references/field-subtypes.md` first: each is a base `type` plus a `subtype`.
      A `Processview`'s `settings` XMLString and its `Chart` subcomponents are drafted by the
@@ -341,6 +362,15 @@ starts a workflow does only that. If the record has to change state when it is s
 change-state step at the top of the workflow, copied from one that exists. A user action that
 changes state and then runs a workflow moves the record and never starts the workflow.
 
+A lifecycle rule's XML is a flat file beside the lifecycle's `.mdl`, never a folder:
+`Objectlifecyclestateuseraction.<state>.<name>.rule.xml` on an object lifecycle (the same for an
+entry criterion or an entry action), and `Doclifecyclestate.<state>.user_action.xml` on a document
+lifecycle (the same for `entry_criteria` and `entry_action`). A folder per rule or per state is
+not read: the preview reports no change and no error, and nothing deploys. A push sends a document
+lifecycle as a `RECREATE`, which resets any attribute a state block leaves out. So for a document
+state, copy its existing block from the pulled `.mdl`, change only the one attribute line and its
+file, and never write a state block from memory.
+
 When the new object is modeled on an existing one ("like the PTO request"), the object is only
 half the job. Grep the workspace for the example's name outside its own folders: its subtab
 under a `Tab`, the related section on its parent's `Pagelayout`, its `Objectvalidation`s. Copy
@@ -510,6 +540,14 @@ calls when partial application would leave the Vault in a bad state.
   field's data type does not allow. The bracketed list in the second error is the allowed set
   for that field. `references/objectlifecycle-entry-criteria.md` has the table per field type
   and the fix for a negated requirement (flip the value, keep the operator).
+- **A lifecycle rule that fails without saying why**: `GEN-EALT-UE-801` (`Unknown error occurred`,
+  status `EXCEPTION`) carries no reason, and `OLC-FMODS-II-12598` (`could not be resolved for use
+  in [...]`) does not name the element. Check the case of every `type` and `actionType`, a required
+  attribute or child that is missing (`errorHandlingType` on `SetFieldFromFormula`, `<objectType />`
+  on Create Related Record), and each action against its row in the lifecycle reference for that
+  area; each of those files ends with its own error table. A `WARNING` that names an unknown
+  attribute or sub-component (`label` on an entry action, `ADD Doclifecyclestateuseraction`) means
+  Vault ignored it and deployed nothing for it.
 - Some scripts fail silently instead of erroring: components flagged "Alter: may not be
   supported for some multi-value attributes" will accept a script without complaint and then not
   apply the change. When a script returns `SUCCESS` and the component looks unchanged, re-retrieve

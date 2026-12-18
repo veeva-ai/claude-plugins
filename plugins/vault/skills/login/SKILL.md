@@ -32,7 +32,7 @@ Signing in, staying signed in, signing out, and classifying the target Vault. Ou
 - Managing users and security policies: an admin task in the Vault UI, or api for the
   endpoint.
 - Driving a browser or an OAuth flow. `vault login` opens a browser sign-in, and the user
-  is the one who runs it.
+  finishes it there; Step 2 says who runs the command.
 - Finding an endpoint. Endpoints come from the docs MCP
   (`mcp__vault-docs-mcp__search_documentation`, source `vault_api_reference`) or from
   api, never from guessing a path or a field name. When the docs show no endpoint or
@@ -51,7 +51,7 @@ and offer the drafted command instead of running it.
 
 Never ask for a password, an access token, a session ID, or an OAuth token in chat, and never
 run a command with one on its command line (`--password`, `--access-token`, `--session-id`).
-The user runs sign-in themselves, where Step 2 says. A secret pasted into chat is in the
+A sign-in that needs a secret is the user's to run, where Step 2 says. A secret pasted into chat is in the
 transcript already: decline to use it and advise rotating it.
 
 ## Step 1: Check for the CLI
@@ -119,67 +119,100 @@ by name and type. Use them to narrow down which Vault the user means, then ask f
 
 Not signed in to that Vault, or the session has expired (the proof line prints nothing, or a
 command ends in a sign-in error): ask how they sign in to that Vault before
-handing over a command. The bare `vault login` is a browser sign-in that assumes SSO, and for
-an account with a Vault password and no identity provider it just ends in "SSO login cancelled". One
-question settles it: SSO, a Vault username and password, or an API access token they already
-have. Then hand over the line that fits, say where to run it (below), and wait.
+handing over a command. One question settles it: in the browser, which covers company SSO and
+a Vault username and password alike, or with an API access token they already have. A user
+who says they use SSO, or that they have a username and password, has chosen the browser:
+do not ask again. An expired session is the exception: say it expired and ask before you
+open the browser, even when they have said how they sign in. Then run or hand over the line
+that fits (below), and wait.
 
-SSO:
+A browser sign-in, for SSO or a Vault password. Use the username they gave.
 
-```bash
-vault login --dns mycompany-qa.veevavault.com
-```
-
-A username and password, or a token. `--password` and `--access-token` take no value: the CLI
-asks for the secret with hidden typing, so it stays out of chat and out of their shell history.
-`--password` needs `--username` with it. The same line works in PowerShell and bash:
-
-```bash
-vault login --dns mycompany-qa.veevavault.com --username me@mycompany.com --password
-```
-
-For a token:
+In the VS Code panel, and when you do not know whether they are in a terminal or the panel,
+run it yourself, once they have named the Vault, given the username and chosen the browser
+(saying SSO, or a username and password, is choosing it). With no username, ask for it; never guess one. Say in one line that a browser window will
+open, then run this with the Bash tool and a timeout of 5 minutes, with no `--scope`:
 
 ```bash
-vault login --dns mycompany-qa.veevavault.com --access-token
+vault login --dns mycompany-qa.veevavault.com --username me@mycompany.com
 ```
 
-The CLI also reads the secret from one line of stdin when it is piped in. These lines are for
-the user to run. Never run them yourself, and never ask for the value.
+It waits while they finish in the browser. When it exits, run the proof line. A timeout or a
+closed browser is not retried: say what happened and ask. An expired session later in the
+same panel session gets the same ask. A `Claude Code hasn't
+confirmed` message after the proof line is Step 6, and still needs the user's yes.
 
-Say where to run the line. A browser sign-in is typed at this prompt with `!` in front; add
-`--username`, because that prompt has no keyboard to ask for it:
+If the proof line says `not logged in` or `no shell to confirm` right after a sign-in you
+ran, do not open the browser again: the installed CLI may be too old for the panel. Say so,
+run `vault upgrade --check` to show the newer release, and offer the upgrade, with
+`vault upgrade` for the user to run in a terminal, or Claude Code started in a terminal.
+
+In Claude Code in a terminal, hand over the line instead, typed at this prompt with `!` in
+front; `--username` is there because that prompt has no keyboard to ask for it. A sign-in
+stays with the terminal it was made in, so one made in another tab does not reach this Claude
+Code. If they gave no username, leave `<username>` for them to fill in:
 
 ```bash
 ! vault login --dns mycompany-qa.veevavault.com --username me@mycompany.com
 ```
 
-A password or token needs a keyboard, so it goes in the terminal Claude Code is started from:
-the user types `/exit`, runs the sign-in line there, and resumes with `claude --continue`.
-The reason: when `vault login --help` lists `--scope`, a sign-in stays with the terminal tab or
-window it was made in, out of reach of a Claude Code started elsewhere.
+A token and `--password` need a keyboard, so you never run them and they never go at the `!`
+prompt. Neither takes a value: the CLI asks with hidden typing, so the secret stays out of
+chat and out of their shell history. `--password` is the fallback for a machine with no
+browser, and needs `--username` with it:
 
-A password or SSO sign-in stores a session, and a session idles out, often in the middle of a
-long task: the next command fails with `INVALID_SESSION_ID` and the user has to sign in again.
-The CLI keeps no password, so it cannot do that for them. How long a session may idle is the
+```bash
+vault login --dns mycompany-qa.veevavault.com --access-token
+vault login --dns mycompany-qa.veevavault.com --username me@mycompany.com --password
+```
+
+The CLI also reads the secret from one line of stdin when it is piped in. Never ask for the
+value. From a Claude Code started in a terminal, the user types `/exit`, runs the line there,
+and resumes with `claude --continue`. From the panel it goes in any terminal and carries
+`--scope global`. That is also the backup when the browser sign-in you ran did not work:
+with no browser on the machine, `--password` with `--scope global`; with a browser there,
+the browser line with `--scope global`. It is never the first offer. Before you hand it
+over, say what global does:
+
+- the sign-in is saved for every shell on this computer, scripts and agents started from
+  them included, not only this panel
+- a new shell still has to confirm the user and Vault before its first command that reaches
+  Vault
+- `vault logout <username>` removes it
+
+Then the line, and tell them the CLI asks "Save it for every shell?" and that `y` saves it:
+
+```bash
+vault login --dns mycompany-qa.veevavault.com --username me@mycompany.com --scope global
+```
+
+Leave `--scope` off when `vault login --help` does not list it.
+
+A browser or password sign-in stores a session, and a session idles out, often in the middle of a
+long task: the next command fails with `INVALID_SESSION_ID` and a new sign-in is needed.
+The CLI keeps no password, so it cannot do that itself. How long a session may idle is the
 Session Duration under Admin > Settings > Domain Settings, from 10 minutes to 8 hours, unless
 the user's security policy sets Logout user after inactivity under Admin > Settings > Security
 Policies, which wins over the domain value. Changing either takes a Domain Admin, and every
-session ends at 48 hours however active it is. Right after a password or SSO
-sign-in, offer an API access token so the rest of the work does not idle out. The user creates
-it in the API Access Tokens section of their user profile in Vault, which shows the value once,
-and signs in with it in the terminal Claude Code is started from:
+session ends at 48 hours however active it is. For a user in a terminal, right after a browser
+or password sign-in, offer an API access token so the rest of the work does not idle out. In
+the panel a token needs `--scope global`, so offer one only when a session expires mid-task
+or the user asks. The user creates it in the API Access Tokens section of their user profile
+in Vault, which shows the value once, and signs in with it in a terminal, as above (from the
+panel, with `--scope global` after the explanation above):
 
 ```bash
 vault login --dns <dns> --access-token
 ```
 
 `--access-token` takes no value on the command line: the CLI reads the token from a no-echo
-prompt, or from one line of stdin. The line is the user's to run, never yours.
+prompt, or from one line of stdin. The line is the user's to run, never yours. It needs a
+keyboard, so the user types `/exit` and runs it in the terminal, never at the `!` prompt.
 
 Recommend the credential that fits them rather than taking whichever comes first: an API
 access token is the first choice, it is the only option besides SSO for a SAML user, and it
-does not expire with an idle session.
+does not expire with an idle session. In the panel it still waits for an expiry or the
+user's ask.
 
 Anyone who signed in through the older `vault_login.sh` helper signs in again with
 `vault login`. The two never shared a credential store.
@@ -259,7 +292,7 @@ write regardless, and the version is re-read when a call is rejected for it. If 
 call failed, the family is `UNKNOWN` too. Say so, and do not infer it from custom objects.
 
 The profile shapes the rest of the work. A feature the docs put in a later release than
-every version the Vault lists is "not on this Vault yet", not a suggestion. Standard objects of
+every version the Vault lists is "not on this Vault yet", not a suggestion. A feature in a version the list shows, the beta included, is on this Vault when the call names that version; the beta is subject to change. Standard objects of
 another family are not assumed present. When the profile is first established, name once the
 plugin here that covers what the user came to do on this Vault, and leave installs alone
 after that. On both paths the call above is the source of this profile.
@@ -309,7 +342,7 @@ counted per username and Vault DNS over a one-minute window.
 ## Step 6: When a call fails to authenticate
 
 - `INVALID_SESSION_ID`: an expired or ended session, or a disabled or revoked API token. With
-  the CLI, the fix is the user running `vault login --dns <dns>` again, where Step 2 says,
+  the CLI, the fix is a new sign-in as Step 2 says (in the panel, ask, then run it),
   with the DNS they named rather than one the error message suggests. A CLI upgrade can drop every stored
   sign-in the same way. With a token, the token itself is the problem.
 - A token/username mismatch, or a credential Vault rejects: stop and say so. Never fall back
@@ -317,12 +350,13 @@ counted per username and Vault DNS over a one-minute window.
 - Repeated auth failures then a lockout-shaped error: the auth burst limit. Wait it out rather
   than retrying.
 - A message that starts `not logged in` after the user has signed in, or one that starts
-  `this shell hasn't confirmed` or `no shell to confirm`: nothing reached the Vault, whatever
-  the exit code.
+  `this shell hasn't confirmed`, `Claude Code hasn't confirmed` or `no shell to confirm`:
+  nothing reached the Vault, whatever the exit code.
   Show the user the CLI's message as it printed it, say in one line what it means, hand over
-  the line that fits, and wait. Never run that line, never retry the command, never set
+  the line that fits, and wait. Never run a switch line, never retry the command, never set
   `VAULT_CLI_USER`, and never run `vault switch` or `vault user switch` to get past the
-  message: confirming a user is the user's step.
+  message: confirming a user is the user's step. The one exception is `Claude Code hasn't
+  confirmed`, below.
   - `this shell hasn't confirmed which user and vault to use` names a user and a Vault: the
     shell Claude Code runs in has not confirmed them. When both are the ones the user means,
     they type `! vault user switch <username>` at this prompt. When either is not, the
@@ -330,11 +364,29 @@ counted per username and Vault DNS over a one-minute window.
   - `this shell hasn't confirmed which user to use` names no user: run `vault user list`
     (it is not gated), ask which, and hand over `! vault user switch <username>` for the one
     they pick. A bare `vault user switch` through `!` fails when several users are stored.
-  - `not logged in`: the shell Claude Code runs in sees no sign-in. Hand over the sign-in
-    line from Step 2, run where Step 2 says.
+  - `Claude Code hasn't confirmed which user and vault to use` names a user and a Vault:
+    name both to the user and ask whether to use them, then stop and wait. Run nothing until
+    their answer to that question is a clear yes. Then run `vault user switch <username>` for
+    that user, once, and the proof line from Step 2. An answer that is not a clear yes, one
+    that names a different user or Vault, "just get it working", and anything said before
+    the question are not a yes: ask again. When either the user or the Vault is not the one
+    they mean, go to the sign-in in Step 2 for the right user and Vault instead (in the
+    panel, you run it). Do not run `vault switch`, and do not set `VAULT_CLI_USER`. Ask again
+    for any later message.
+  - `Claude Code hasn't confirmed which user to use` names no user: run `vault user list`
+    (it is not gated), ask which user to use, even when only one is stored, and wait. An
+    answer that names one of them is the yes: run `vault user switch <username>` for it, once, then the proof line.
+  - `not logged in`: the shell Claude Code runs in sees no sign-in. For a browser sign-in
+    in the panel, or when you do not know where they are, ask whether to open the browser,
+    then run the sign-in from Step 2 yourself. Otherwise hand over the sign-in line from
+    Step 2, run where Step 2 says. Right after a sign-in you ran, do not offer the browser
+    again; Step 2 says what to do.
   - `no shell to confirm`: the CLI finds a shell only when Claude Code is started from a
     terminal. Say that and stop; the user decides what to do.
-  Once they say it is done, run the proof line from Step 2.
+  Once they say it is done, or after the switch above, run the proof line from Step 2. After
+  a switch you ran, a proof line that shows a Vault other than the one they named gets one
+  line saying which host it shows, and you stop: do not run `vault switch`. A write after it
+  still needs the classification from Step 4.
 - Any other sign-in error from a CLI command while the user says they are signed in: run the
   proof line from Step 2 and compare its host with the DNS they meant.
 
